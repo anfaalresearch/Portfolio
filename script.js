@@ -1,173 +1,126 @@
-const nav = document.getElementById('siteNav');
-const progress = document.getElementById('progress');
-const cursorGlow = document.querySelector('.cursor-glow');
-const menuToggle = document.getElementById('menuToggle');
-const mobileMenu = document.getElementById('mobileMenu');
-
-const onScroll = () => {
-  const scrollTop = window.scrollY;
-  const doc = document.documentElement;
-  const maxScroll = doc.scrollHeight - window.innerHeight;
-  const percent = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
-  progress.style.width = `${percent}%`;
-  nav.classList.toggle('scrolled', scrollTop > 20);
-};
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-const reveals = document.querySelectorAll('.reveal');
-const observer = new IntersectionObserver((entries, obs) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      obs.unobserve(entry.target);
-    }
+(() => {
+  'use strict';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const pin = matchMedia('(min-width: 851px) and (min-height: 681px)');
+  const hero = document.getElementById('heroScroll');
+  const stage = document.getElementById('heroStage');
+  const scene = document.getElementById('scene');
+  const nav = document.getElementById('siteNav');
+  const menu = document.getElementById('navLinks');
+  const toggle = document.getElementById('menuToggle');
+  const bar = document.getElementById('sceneProgress');
+  const coordinate = document.getElementById('sceneCoordinate');
+  const canvas = document.getElementById('sceneCanvas');
+  const ctx = canvas.getContext('2d');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let frame = 0, target = 0, current = 0, pointerX = 0, pointerY = 0, leanX = 0, leanY = 0;
+  let width = 0, height = 0, heroTop = 0, travel = 1;
+  function setMenu(open) { menu.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); }
+  toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
   });
-}, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
-reveals.forEach(el => observer.observe(el));
-
-if (window.matchMedia('(pointer:fine)').matches) {
-  window.addEventListener('pointermove', (e) => {
-    cursorGlow.style.opacity = '1';
-    cursorGlow.style.left = `${e.clientX}px`;
-    cursorGlow.style.top = `${e.clientY}px`;
-  }, { passive: true });
-  document.addEventListener('mouseleave', () => cursorGlow.style.opacity = '0');
-}
-
-const setMenu = (open) => {
-  mobileMenu.classList.toggle('open', open);
-  menuToggle.classList.toggle('active', open);
-  menuToggle.setAttribute('aria-expanded', String(open));
-  document.body.classList.toggle('menu-open', open);
-};
-
-menuToggle.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
-mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
-
-const tiltCards = document.querySelectorAll('.learning-card');
-if (window.matchMedia('(pointer:fine)').matches) {
-  tiltCards.forEach(card => {
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${y * -3}deg) rotateY(${x * 3}deg) translateY(-8px)`;
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = '';
-    });
-  });
-}
-
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', e => {
-    const id = anchor.getAttribute('href');
-    const target = document.querySelector(id);
-    if (!target) return;
-    e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-});
-
-// The opening is a pinned, four-beat story. Scroll position drives the content,
-// rather than relying on a large one-off entrance animation.
-const heroScroll = document.getElementById('heroScroll');
-const heroCopy = document.querySelector('.hero-copy');
-const heroVisual = document.getElementById('heroVisual');
-const heroStep = document.getElementById('heroStep');
-const heroKicker = document.getElementById('heroKicker');
-const heroTitle = document.getElementById('heroTitle');
-const heroText = document.getElementById('heroText');
-const heroProgressFill = document.getElementById('heroProgressFill');
-const core = document.getElementById('heroCore');
-const coreLabel = document.getElementById('coreLabel');
-const coreTitle = document.getElementById('coreTitle');
-const coreMeta = document.getElementById('coreMeta');
-const tagOne = document.getElementById('tagOne');
-const tagTwo = document.getElementById('tagTwo');
-const tagThree = document.getElementById('tagThree');
-
-const heroScenes = [
-  {
-    kicker: 'FIRST-YEAR CS STUDENT', step: '01 / STARTING POINT',
-    title: 'Learning.<br><em>Building.</em><br>Exploring.',
-    text: 'I’m Anfaal, a first-year Computer Science student exploring how software, the web, and artificial intelligence can turn ideas into something real.',
-    label: 'CURRENTLY', core: 'CURIOUS', meta: 'CS / WEB / AI', tags: ['C / C++', 'HTML / CSS', 'NEXT → AI']
-  },
-  {
-    kicker: 'THE FOUNDATION', step: '02 / BUILD THE BASE',
-    title: 'Start with<br><em>the fundamentals.</em>',
-    text: 'Before the big ideas: logic, problem solving, and the patience to understand what the code is really doing.',
-    label: 'FOCUS', core: 'LOGIC', meta: 'C / C++ / CORE', tags: ['POINTERS', 'ALGORITHMS', 'KEEP GOING →']
-  },
-  {
-    kicker: 'MAKE IT REAL', step: '03 / TURN IDEAS INTO TOOLS',
-    title: 'Then make<br><em>it useful.</em>',
-    text: 'The web is where ideas become tangible. I’m learning to shape clean interfaces, responsive systems, and small things people can actually use.',
-    label: 'BUILDING', core: 'WEB', meta: 'HTML / CSS / JS', tags: ['LAYOUT', 'INTERACTION', 'SHIP IT →']
-  },
-  {
-    kicker: 'THE LONG GAME', step: '04 / KEEP MOVING',
-    title: 'Curiosity<br><em>has direction.</em>',
-    text: 'Next: Python, machine learning, and AI — approached with enough fundamentals to understand the systems, not just use the labels.',
-    label: 'NEXT UP', core: 'AI', meta: 'PYTHON / ML / AI', tags: ['PYTHON', 'EXPERIMENTS', 'OPEN ENDED']
+  document.addEventListener('pointerdown', event => { if (!nav.contains(event.target)) setMenu(false); });
+  document.getElementById('year').textContent = new Date().getFullYear();
+  function schedule() { if (!frame && !document.hidden) frame = requestAnimationFrame(render); }
+  function measure() {
+    document.documentElement.classList.toggle('motion-enabled', !reduced.matches);
+    width = stage.clientWidth; height = stage.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    heroTop = hero.getBoundingClientRect().top + window.scrollY;
+    travel = pin.matches ? Math.max(1, hero.offsetHeight - stage.offsetHeight) : Math.max(1, hero.offsetHeight * .65);
+    if (window.innerWidth > 600) setMenu(false);
+    scroll();
   }
-];
-
-let activeScene = -1;
-const updateHeroStory = () => {
-  if (!heroScroll || !heroTitle) return;
-  const bounds = heroScroll.getBoundingClientRect();
-  const travel = Math.max(1, heroScroll.offsetHeight - window.innerHeight);
-  const progressValue = Math.min(1, Math.max(0, -bounds.top / travel));
-  heroScroll.style.setProperty('--scroll-y', `${progressValue * 180}px`);
-  heroScroll.style.setProperty('--scroll-rotate', `${progressValue * 9}deg`);
-  const sceneIndex = Math.min(heroScenes.length - 1, Math.floor(progressValue * heroScenes.length));
-  const scene = heroScenes[sceneIndex];
-  heroProgressFill.style.width = `${progressValue * 100}%`;
-  if (sceneIndex === activeScene) return;
-  activeScene = sceneIndex;
-  heroScroll.dataset.stage = sceneIndex > 0 ? String(Math.min(2, sceneIndex - 1)) : '0';
-  heroCopy.classList.add('is-shifting');
-  heroVisual.classList.add('is-shifting');
-  window.setTimeout(() => {
-    heroKicker.textContent = scene.kicker;
-    heroStep.textContent = scene.step;
-    heroTitle.innerHTML = scene.title;
-    heroText.textContent = scene.text;
-    coreLabel.textContent = scene.label;
-    coreTitle.textContent = scene.core;
-    coreMeta.textContent = scene.meta;
-    tagOne.textContent = scene.tags[0];
-    tagTwo.textContent = scene.tags[1];
-    tagThree.textContent = scene.tags[2];
-    core.classList.toggle('is-advanced', sceneIndex === 2);
-    core.classList.toggle('is-future', sceneIndex === 3);
-    heroCopy.classList.remove('is-shifting');
-    heroVisual.classList.remove('is-shifting');
-  }, 180);
-};
-
-window.addEventListener('scroll', updateHeroStory, { passive: true });
-window.addEventListener('resize', updateHeroStory);
-updateHeroStory();
-
-if (heroScroll && window.matchMedia('(pointer:fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  heroScroll.addEventListener('pointermove', event => {
-    const rect = heroScroll.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width - 0.5;
-    const py = (event.clientY - rect.top) / rect.height - 0.5;
-    heroScroll.style.setProperty('--pointer-x', `${(px * 5).toFixed(2)}deg`);
-    heroScroll.style.setProperty('--pointer-y', `${(py * -4).toFixed(2)}deg`);
-    heroScroll.style.setProperty('--pointer-glow-x', `${(px * 22).toFixed(1)}px`);
-    heroScroll.style.setProperty('--pointer-glow-y', `${(py * 22).toFixed(1)}px`);
+  function scroll() {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+    target = reduced.matches ? 0 : clamp((window.scrollY - heroTop) / travel, 0, 1);
+    schedule();
+  }
+  // Projected floor moves through depth with scroll. Draw only when values change.
+  function drawField(p) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    const fx = width * (width > 850 ? .76 : .6) + leanX * 1.5;
+    const fy = height * .64 + leanY * 1.5;
+    for (let row = 0; row < 29; row++) {
+      const depth = ((row + p * 12) % 29) * 65 + 80;
+      const s = 440 / (depth + 380), y = fy + 185 * s, alpha = .05 + s * .13;
+      ctx.strokeStyle = `rgba(154,190,160,${alpha})`;
+      ctx.beginPath(); ctx.moveTo(fx - 1600 * s, y); ctx.lineTo(fx + 1600 * s, y); ctx.stroke();
+      for (let col = -12; col <= 12; col++) {
+        ctx.fillStyle = `rgba(190,223,166,${alpha * 2})`;
+        ctx.fillRect(fx + col * 115 * s, y, Math.max(1, 2 * s), Math.max(1, 2 * s));
+      }
+    }
+    ctx.strokeStyle = 'rgba(154,190,160,.09)';
+    for (let col = -12; col <= 12; col++) {
+      ctx.beginPath(); ctx.moveTo(fx + col * 115 * .18, fy + 185 * .18); ctx.lineTo(fx + col * 115, fy + 185); ctx.stroke();
+    }
+    for (let i = 0; i < 22; i++) {
+      const x = width * (.52 + ((i * .137 + p * .13) % .48));
+      const y = ((i * .173 - p * (.18 + (i % 3) * .12) + 2) % 1) * height;
+      const size = i % 3 === 0 ? 4 : 2;
+      ctx.fillStyle = i % 4 === 0 ? '#c7f77b88' : '#95b4ad44';
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+  function render() {
+    frame = 0;
+    current += (target - current) * .15;
+    leanX += (pointerX - leanX) * .12; leanY += (pointerY - leanY) * .12;
+    if (Math.abs(target - current) < .0001) current = target;
+    const p = current, turn = p * 105;
+    scene.style.setProperty('--turn', `${turn.toFixed(3)}deg`);
+    scene.style.setProperty('--spread', `${(Math.sin(p * Math.PI * .85) * 70).toFixed(3)}px`);
+    scene.style.setProperty('--rise', `${(-p * 18).toFixed(3)}px`);
+    scene.style.setProperty('--orbit', `${(Math.sin(p * Math.PI * 2) * 20).toFixed(3)}px`);
+    scene.style.setProperty('--zoom', (1 - p * .12).toFixed(4));
+    scene.style.setProperty('--lean-x', `${leanX.toFixed(3)}deg`);
+    scene.style.setProperty('--lean-y', `${leanY.toFixed(3)}deg`);
+    bar.style.transform = `scaleX(${p})`;
+    coordinate.textContent = `${String(Math.round(turn)).padStart(3, '0')}°`;
+    drawField(p);
+    if (Math.abs(target - current) > .0001 || Math.abs(pointerX - leanX) > .01 || Math.abs(pointerY - leanY) > .01) schedule();
+  }
+  stage.addEventListener('pointermove', event => {
+    if (!fine.matches || reduced.matches) return;
+    const rect = stage.getBoundingClientRect();
+    pointerX = clamp((event.clientX - rect.left) / rect.width - .5, -.5, .5) * 14;
+    pointerY = clamp((event.clientY - rect.top) / rect.height - .5, -.5, .5) * -10;
+    schedule();
   }, { passive: true });
-  heroScroll.addEventListener('pointerleave', () => {
-    heroScroll.style.setProperty('--pointer-x', '0deg');
-    heroScroll.style.setProperty('--pointer-y', '0deg');
-  }, { passive: true });
-}
-
-document.getElementById('year').textContent = new Date().getFullYear();
-
+  stage.addEventListener('pointerleave', () => { pointerX = pointerY = 0; schedule(); });
+  // Measure a stationary shell. Only the inner surface tilts, avoiding feedback jitter.
+  const shells = [...document.querySelectorAll('.tilt-shell')];
+  const resetCard = shell => {
+    shell.classList.remove('is-hovered');
+    const surface = shell.querySelector('.card-surface');
+    surface.style.setProperty('--rx', '0deg'); surface.style.setProperty('--ry', '0deg'); surface.style.setProperty('--light', '0');
+  };
+  shells.forEach(shell => {
+    const surface = shell.querySelector('.card-surface');
+    shell.addEventListener('pointermove', event => {
+      if (!fine.matches || reduced.matches || event.pointerType === 'touch') return;
+      const rect = shell.getBoundingClientRect();
+      const x = clamp((event.clientX - rect.left) / rect.width, 0, 1), y = clamp((event.clientY - rect.top) / rect.height, 0, 1);
+      shell.classList.add('is-hovered');
+      surface.style.setProperty('--rx', `${((.5 - y) * 12).toFixed(2)}deg`);
+      surface.style.setProperty('--ry', `${((x - .5) * 12).toFixed(2)}deg`);
+      surface.style.setProperty('--light-x', `${x * 100}%`); surface.style.setProperty('--light-y', `${y * 100}%`); surface.style.setProperty('--light', '1');
+    }, { passive: true });
+    ['pointerleave', 'pointercancel'].forEach(type => shell.addEventListener(type, () => resetCard(shell)));
+  });
+  function resetMotion() { pointerX = pointerY = leanX = leanY = 0; current = 0; shells.forEach(resetCard); measure(); }
+  reduced.addEventListener('change', resetMotion); fine.addEventListener('change', resetMotion);
+  window.addEventListener('scroll', scroll, { passive: true }); window.addEventListener('resize', measure);
+  window.addEventListener('blur', () => { pointerX = pointerY = 0; shells.forEach(resetCard); schedule(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else schedule(); });
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(stage);
+  if (document.fonts) document.fonts.ready.then(measure);
+  measure();
+})();

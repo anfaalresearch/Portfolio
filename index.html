@@ -1,227 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#08090d" />
-  <meta name="description" content="Anfaal — first-year Computer Science student exploring software, web development and AI." />
-  <title>ANFAAL — Computer Science Student</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0e12">
+  <meta name="description" content="Anfaal — a Computer Science student in Kerala, learning through code, curiosity, and experimentation.">
+  <title>ANFAAL — Curiosity in motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3"><script src="script.js?v=3" defer></script>
 </head>
 <body>
-  <div class="cursor-glow" aria-hidden="true"></div>
-  <div class="noise" aria-hidden="true"></div>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="orb orb-one" aria-hidden="true"></div>
-  <div class="orb orb-two" aria-hidden="true"></div>
-
-  <div class="progress" id="progress"></div>
-
+  <a class="skip-link" href="#about">Skip introduction</a>
   <header class="nav" id="siteNav">
-    <a class="brand" href="#top" aria-label="Anfaal home">
-      <span class="brand-mark">A</span>
-      <span class="brand-name">ANFAAL</span>
-    </a>
-
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      <a href="#about">About</a>
-      <a href="#learning">Learning</a>
-      <a href="#direction">Direction</a>
-      <a href="#contact">Contact</a>
-    </nav>
-
-    <a class="nav-status" href="https://github.com/anfaalresearch" target="_blank" rel="noreferrer">
-      <span class="status-dot"></span>
-      <span>GITHUB</span>
-      <span class="arrow">↗</span>
-    </a>
-
-    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
-      <span></span><span></span>
-    </button>
+    <a class="brand" href="#top" aria-label="Anfaal home"><span class="brand-mark">a.</span><span>ANFAAL</span></a>
+    <nav aria-label="Primary navigation" class="nav-links" id="navLinks"><a href="#about">About</a><a href="#learning">Learning</a><a href="#direction">Direction</a><a href="#contact">Contact</a></nav>
+    <a class="nav-github" href="https://github.com/anfaalresearch" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <button class="menu-toggle" id="menuToggle" aria-controls="navLinks" aria-expanded="false">Menu +</button>
   </header>
-
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#about">About</a>
-    <a href="#learning">Learning</a>
-    <a href="#direction">Direction</a>
-    <a href="#contact">Contact</a>
-  </div>
-
   <main id="top">
-    <section class="hero-scroll" id="heroScroll" aria-label="Anfaal introduction">
-      <div class="hero-sticky">
-        <div class="hero-motion" aria-hidden="true">
-          <div class="motion-grid"></div>
-          <div class="motion-glow motion-glow-a"></div>
-          <div class="motion-glow motion-glow-b"></div>
-          <div class="motion-track motion-track-a"></div>
-          <div class="motion-track motion-track-b"></div>
-          <div class="motion-track motion-track-c"></div>
-          <div class="motion-orb"></div>
-        </div>
-        <div class="hero section">
-          <div class="hero-copy reveal">
-            <div class="eyebrow"><span></span> <span id="heroKicker">FIRST-YEAR CS STUDENT</span></div>
-            <div class="hero-step" id="heroStep" aria-live="polite">01 / STARTING POINT</div>
-            <h1 id="heroTitle">Learning.<br><em>Building.</em><br>Exploring.</h1>
-            <p class="hero-text" id="heroText">I’m Anfaal, a first-year Computer Science student exploring how software, the web, and artificial intelligence can turn ideas into something real.</p>
-
-            <div class="hero-actions">
-              <a class="button button-primary" href="#learning">See what I’m learning <span>↓</span></a>
-              <a class="text-link" href="#contact">Get in touch <span>↗</span></a>
-            </div>
+    <section class="hero-scroll" id="heroScroll" aria-labelledby="heroTitle">
+      <div class="hero-stage" id="heroStage">
+        <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+        <div class="hero-layout wrap">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> ANFAAL / COMPUTER SCIENCE STUDENT</p>
+            <h1 id="heroTitle">Curiosity.<br><span>In motion.</span></h1>
+            <p class="hero-description">I’m Anfaal. I learn by taking things apart, writing code, and seeing what happens next.</p>
+            <div class="hero-actions"><a class="button" href="#learning">Explore my world <span aria-hidden="true">↗</span></a><a class="quiet-link" href="#contact">Let’s talk ↗</a></div>
+            <div class="hero-meta"><span>BASED IN KERALA, INDIA</span><span>ALWAYS A WORK IN PROGRESS</span></div>
           </div>
-
-          <div class="hero-visual reveal reveal-delay" id="heroVisual" aria-hidden="true">
-            <div class="hero-orbit-label">SCROLL / SHIFT THE SIGNAL</div>
-            <div class="hero-ring ring-one"></div>
-            <div class="hero-ring ring-two"></div>
-            <div class="hero-ring ring-three"></div>
-            <div class="hero-core" id="heroCore">
-              <div class="core-label" id="coreLabel">CURRENTLY</div>
-              <div class="core-title" id="coreTitle">CURIOUS</div>
-              <div class="core-meta" id="coreMeta">CS / WEB / AI</div>
-            </div>
-            <div class="float-tag tag-one" id="tagOne">C / C++</div>
-            <div class="float-tag tag-two" id="tagTwo">HTML / CSS</div>
-            <div class="float-tag tag-three" id="tagThree">NEXT → AI</div>
-            <div class="hero-orbit-line"></div>
+          <div class="scene" id="scene" aria-hidden="true">
+            <div class="scene-label"><span>THE CURIOSITY ENGINE</span><span>01—03</span></div>
+            <div class="assembly-wrap"><div class="assembly" id="assembly">
+              <div class="plate plate-bottom"><span class="plate-corner">01 / FOUNDATION</span><div class="circuit circuit-a"></div><div class="circuit circuit-b"></div><div class="plate-chip">C / C++</div><i class="pin pin-a"></i><i class="pin pin-b"></i><i class="pin pin-c"></i><i class="pin pin-d"></i></div>
+              <div class="plate plate-middle"><span class="plate-corner">02 / EXPERIMENT</span><div class="circuit circuit-a"></div><div class="circuit circuit-b"></div><div class="plate-chip">&lt; / &gt;</div><i class="pin pin-a"></i><i class="pin pin-b"></i><i class="pin pin-c"></i><i class="pin pin-d"></i></div>
+              <div class="plate plate-top"><span class="plate-corner">03 / POSSIBILITY</span><div class="top-emblem">a.</div><span class="plate-bottom-label">LEARN. BUILD. REPEAT.</span><i class="pin pin-a"></i><i class="pin pin-b"></i><i class="pin pin-c"></i><i class="pin pin-d"></i></div>
+            </div></div>
+            <div class="scene-caption"><span class="caption-dot"></span><span>Scroll to take it apart</span><span class="scene-coordinate" id="sceneCoordinate">000°</span></div>
           </div>
-
-          <div class="scroll-hint"><span>SCROLL TO SHIFT THE SIGNAL</span><i></i></div>
-          <div class="hero-progress" aria-hidden="true"><span id="heroProgressFill"></span></div>
+          <div class="hero-bottom"><span class="scroll-cue">SCROLL TO EXPLORE ↓</span><div class="scene-progress" aria-hidden="true"><span id="sceneProgress"></span></div><a href="#about" class="skip-scene">Skip to about ↗</a></div>
         </div>
       </div>
     </section>
-
-    <section class="section intro-section" id="about">
-      <div class="section-kicker reveal">01 / ABOUT</div>
-      <div class="intro-grid">
-        <div class="intro-title reveal">
-          <h2>I’m not here to<br><span>pretend I know it all.</span></h2>
-        </div>
-        <div class="intro-copy reveal reveal-delay">
-          <p>
-            I’m at the beginning of my journey in Computer Science. Right now, I’m focused on building strong fundamentals instead of collecting buzzwords.
-          </p>
-          <p>
-            I know the basics of C, C++, HTML and CSS, and I’m planning to spend this year going deeper into programming, JavaScript, Python, machine learning and AI.
-          </p>
-          <div class="mini-fact"><span>BASED IN</span><strong>KERALA, INDIA</strong></div>
-        </div>
+    <section class="section wrap" id="about">
+      <div class="section-label"><span>01 / ABOUT</span><span>A LITTLE CONTEXT</span></div>
+      <div class="about-layout"><h2>At the beginning.<br><span>All in.</span></h2><div class="prose"><p>I’m a first-year Computer Science student focused on building strong fundamentals and understanding how things work.</p><p>Right now, that means C, C++, HTML and CSS. Next, I’m going deeper into JavaScript, Python, machine learning and AI.</p><div class="fact"><span>HOME BASE</span><strong>Kerala, India ↗</strong></div></div></div>
+    </section>
+    <section class="section wrap" id="learning">
+      <div class="section-label"><span>02 / LEARNING</span><span>MOVE YOUR CURSOR OVER THE CARDS</span></div>
+      <div class="section-heading"><h2>A growing<br><span>set of tools.</span></h2><p>What I know, what I’m learning,<br>and what comes next.</p></div>
+      <div class="cards-grid">
+        <article class="tilt-shell"><div class="card-surface"><div class="card-top"><span>01 / FOUNDATION</span><span class="card-status">LEARNING</span></div><div class="card-symbol">C<span>++</span></div><h3>Start with the logic.</h3><p>Building programming fundamentals through C and C++, core concepts, and problem solving.</p><div class="card-tags"><span>C</span><span>C++</span><span>Problem solving</span></div></div></article>
+        <article class="tilt-shell"><div class="card-surface"><div class="card-top"><span>02 / THE WEB</span><span class="card-status">LEARNING</span></div><div class="card-symbol cyan">&lt;/&gt;</div><h3>Give ideas a shape.</h3><p>Learning how structure, typography and responsive layouts come together with HTML and CSS.</p><div class="card-tags"><span>HTML</span><span>CSS</span><span>Responsive design</span></div></div></article>
+        <article class="tilt-shell"><div class="card-surface"><div class="card-top"><span>03 / INTERACTION</span><span>NEXT UP</span></div><div class="card-symbol dim">JS</div><h3>Make it respond.</h3><p>Going deeper into JavaScript, the DOM and APIs to turn static pages into useful experiences.</p><div class="card-tags"><span>JavaScript</span><span>DOM</span><span>APIs</span></div></div></article>
+        <article class="tilt-shell"><div class="card-surface"><div class="card-top"><span>04 / NEW TERRITORY</span><span>EXPLORING</span></div><div class="card-symbol dim">AI<span>✳</span></div><h3>Follow the questions.</h3><p>Exploring Python, machine learning and the foundations behind intelligent systems.</p><div class="card-tags"><span>Python</span><span>Machine learning</span><span>AI</span></div></div></article>
       </div>
     </section>
-
-    <section class="section learning-section" id="learning">
-      <div class="section-head reveal">
-        <div>
-          <div class="section-kicker">02 / LEARNING</div>
-          <h2>Where I’m at<br><span>right now.</span></h2>
-        </div>
-        <p>Simple, honest, and constantly changing.</p>
-      </div>
-
-      <div class="learning-grid">
-        <article class="learning-card featured reveal">
-          <div class="card-top"><span>01</span><span class="live-pill"><i></i> CURRENT</span></div>
-          <div class="card-icon">C</div>
-          <h3>C &amp; C++</h3>
-          <p>Building my programming fundamentals and getting comfortable with core concepts, logic and problem solving.</p>
-          <div class="meter"><span style="--w:42%"></span></div>
-          <div class="card-foot"><span>FOUNDATION</span><span>IN PROGRESS</span></div>
-        </article>
-
-        <article class="learning-card reveal reveal-delay">
-          <div class="card-top"><span>02</span><span>WEB</span></div>
-          <div class="card-icon">&lt;/&gt;</div>
-          <h3>HTML &amp; CSS</h3>
-          <p>Learning how structure, layout, typography and interaction come together to make a good interface.</p>
-          <div class="chip-row"><span>HTML</span><span>CSS</span><span>Responsive</span></div>
-        </article>
-
-        <article class="learning-card reveal reveal-delay-2">
-          <div class="card-top"><span>03</span><span>NEXT</span></div>
-          <div class="card-icon">JS</div>
-          <h3>JavaScript</h3>
-          <p>Next up: making websites feel less static and learning the programming patterns behind modern web experiences.</p>
-          <div class="chip-row"><span>Logic</span><span>DOM</span><span>APIs</span></div>
-        </article>
-
-        <article class="learning-card future reveal">
-          <div class="card-top"><span>04</span><span>EXPLORING</span></div>
-          <div class="future-word">AI<span>.</span></div>
-          <h3>Machine Learning &amp; AI</h3>
-          <p>This year I want to move from “interested in AI” to actually understanding how the systems work.</p>
-          <div class="future-line"><span>PYTHON</span><span>ML</span><span>AI</span></div>
-        </article>
-      </div>
+    <section class="section wrap" id="direction">
+      <div class="section-label"><span>03 / DIRECTION</span><span>ONE STEP AT A TIME</span></div>
+      <div class="direction-layout"><div><h2>Room to<br><span>keep growing.</span></h2><p class="direction-note">This portfolio grows with me. Projects will appear here as I build things worth sharing.</p></div><ol class="roadmap"><li><span class="road-step">01</span><div><small>NOW</small><h3>Programming fundamentals</h3><p>C / C++ · Logic · Core concepts</p></div></li><li><span class="road-step">02</span><div><small>NEXT</small><h3>Web development</h3><p>JavaScript · Interfaces · APIs</p></div></li><li><span class="road-step">03</span><div><small>ON THE HORIZON</small><h3>Machine learning &amp; AI</h3><p>Python · Fundamentals · Experiments</p></div></li></ol></div>
     </section>
-
-    <section class="section direction-section" id="direction">
-      <div class="section-kicker reveal">03 / DIRECTION</div>
-      <div class="direction-grid">
-        <div class="direction-main reveal">
-          <h2>A portfolio<br>that <span>grows</span><br>with me.</h2>
-          <p>
-            There are no fake project cards here. As I actually build things, this space will evolve with them.
-          </p>
-        </div>
-
-        <div class="roadmap reveal reveal-delay">
-          <div class="roadmap-line"></div>
-          <div class="roadmap-item done">
-            <span class="road-dot"></span>
-            <div><small>NOW</small><strong>Programming fundamentals</strong><p>C / C++ · Logic · Core concepts</p></div>
-          </div>
-          <div class="roadmap-item">
-            <span class="road-dot"></span>
-            <div><small>NEXT</small><strong>Web development</strong><p>JavaScript · Better interfaces · APIs</p></div>
-          </div>
-          <div class="roadmap-item">
-            <span class="road-dot"></span>
-            <div><small>AFTER THAT</small><strong>AI &amp; Machine Learning</strong><p>Python · ML fundamentals · Real experiments</p></div>
-          </div>
-          <div class="roadmap-item future-step">
-            <span class="road-dot"></span>
-            <div><small>LATER</small><strong>Projects worth showing</strong><p>The first one will appear here when it’s real.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section statement-section reveal">
-      <div class="statement-mark">“</div>
-      <p>Curiosity first.<br><span>Skills come next.</span></p>
-      <small>— ANFAAL</small>
-    </section>
-
-    <section class="section contact-section" id="contact">
-      <div class="contact-box reveal">
-        <div class="contact-copy">
-          <div class="section-kicker">04 / CONTACT</div>
-          <h2>Let’s talk about<br><span>what’s next.</span></h2>
-          <p>For ideas, conversations, collaboration, or just a good tech rabbit hole.</p>
-        </div>
-        <div class="contact-links">
-          <a href="mailto:anfaalmm992@gmail.com"><span>EMAIL</span><strong>anfaalmm992@gmail.com</strong><b>↗</b></a>
-          <a href="https://github.com/anfaalresearch" target="_blank" rel="noreferrer"><span>GITHUB</span><strong>github.com/anfaalresearch</strong><b>↗</b></a>
-          <a href="https://www.linkedin.com/in/anfaaltech/" target="_blank" rel="noreferrer"><span>LINKEDIN</span><strong>linkedin.com/anfaal</strong><b>↗</b></a>
-        </div>
-      </div>
+    <section class="section wrap" id="contact">
+      <div class="section-label"><span>04 / CONTACT</span><span>GOOD THINGS START WITH A CONVERSATION</span></div>
+      <div class="contact-layout"><h2>Have a thought?<br><a href="mailto:anfaalmm992@gmail.com">Let’s hear it. ↗</a></h2><div class="contact-links"><a href="mailto:anfaalmm992@gmail.com"><span>EMAIL</span><span>anfaalmm992@gmail.com ↗</span></a><a href="https://github.com/anfaalresearch" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><span>@anfaalresearch ↗</span></a><a href="https://www.linkedin.com/in/anfaaltech/" target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><span>anfaaltech ↗</span></a></div></div>
     </section>
   </main>
-
-  <footer class="footer">
-    <div>© <span id="year"></span> ANFAAL</div>
-    <div class="footer-center">BUILT WITH VANILLA HTML · CSS · JS</div>
-    <div>KEEP LEARNING <span class="spark">✦</span></div>
-  </footer>
-
-  <script src="script.js"></script>
+  <footer class="wrap"><span>© <span id="year">2026</span> ANFAAL</span><span>STAY CURIOUS.</span><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
-
