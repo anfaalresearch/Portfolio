@@ -121,6 +121,8 @@ const updateHeroStory = () => {
   const bounds = heroScroll.getBoundingClientRect();
   const travel = Math.max(1, heroScroll.offsetHeight - window.innerHeight);
   const progressValue = Math.min(1, Math.max(0, -bounds.top / travel));
+  heroScroll.style.setProperty('--scroll-y', `${progressValue * 180}px`);
+  heroScroll.style.setProperty('--scroll-rotate', `${progressValue * 9}deg`);
   const sceneIndex = Math.min(heroScenes.length - 1, Math.floor(progressValue * heroScenes.length));
   const scene = heroScenes[sceneIndex];
   heroProgressFill.style.width = `${progressValue * 100}%`;
@@ -150,6 +152,22 @@ const updateHeroStory = () => {
 window.addEventListener('scroll', updateHeroStory, { passive: true });
 window.addEventListener('resize', updateHeroStory);
 updateHeroStory();
+
+if (heroScroll && window.matchMedia('(pointer:fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  heroScroll.addEventListener('pointermove', event => {
+    const rect = heroScroll.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    heroScroll.style.setProperty('--pointer-x', `${(px * 5).toFixed(2)}deg`);
+    heroScroll.style.setProperty('--pointer-y', `${(py * -4).toFixed(2)}deg`);
+    heroScroll.style.setProperty('--pointer-glow-x', `${(px * 22).toFixed(1)}px`);
+    heroScroll.style.setProperty('--pointer-glow-y', `${(py * 22).toFixed(1)}px`);
+  }, { passive: true });
+  heroScroll.addEventListener('pointerleave', () => {
+    heroScroll.style.setProperty('--pointer-x', '0deg');
+    heroScroll.style.setProperty('--pointer-y', '0deg');
+  }, { passive: true });
+}
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
