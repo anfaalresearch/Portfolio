@@ -52,36 +52,40 @@
   </div>
 
   <main id="top">
-    <section class="hero section">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span></span> FIRST-YEAR CS STUDENT</div>
-        <h1>Learning.<br><em>Building.</em><br>Exploring.</h1>
-        <p class="hero-text">
-          I’m Anfaal, a first-year Computer Science student exploring how software, the web, and artificial intelligence can turn ideas into something real.
-        </p>
+    <section class="hero-scroll" id="heroScroll" aria-label="Anfaal introduction">
+      <div class="hero-sticky">
+        <div class="hero section">
+          <div class="hero-copy reveal">
+            <div class="eyebrow"><span></span> <span id="heroKicker">FIRST-YEAR CS STUDENT</span></div>
+            <div class="hero-step" id="heroStep" aria-live="polite">01 / STARTING POINT</div>
+            <h1 id="heroTitle">Learning.<br><em>Building.</em><br>Exploring.</h1>
+            <p class="hero-text" id="heroText">I’m Anfaal, a first-year Computer Science student exploring how software, the web, and artificial intelligence can turn ideas into something real.</p>
 
-        <div class="hero-actions">
-          <a class="button button-primary" href="#learning">See what I’m learning <span>↓</span></a>
-          <a class="text-link" href="#contact">Get in touch <span>↗</span></a>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#learning">See what I’m learning <span>↓</span></a>
+              <a class="text-link" href="#contact">Get in touch <span>↗</span></a>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal reveal-delay" id="heroVisual" aria-hidden="true">
+            <div class="hero-orbit-label">SCROLL / SHIFT THE SIGNAL</div>
+            <div class="hero-ring ring-one"></div>
+            <div class="hero-ring ring-two"></div>
+            <div class="hero-ring ring-three"></div>
+            <div class="hero-core" id="heroCore">
+              <div class="core-label" id="coreLabel">CURRENTLY</div>
+              <div class="core-title" id="coreTitle">CURIOUS</div>
+              <div class="core-meta" id="coreMeta">CS / WEB / AI</div>
+            </div>
+            <div class="float-tag tag-one" id="tagOne">C / C++</div>
+            <div class="float-tag tag-two" id="tagTwo">HTML / CSS</div>
+            <div class="float-tag tag-three" id="tagThree">NEXT → AI</div>
+            <div class="hero-orbit-line"></div>
+          </div>
+
+          <div class="scroll-hint"><span>SCROLL TO SHIFT THE SIGNAL</span><i></i></div>
+          <div class="hero-progress" aria-hidden="true"><span id="heroProgressFill"></span></div>
         </div>
-      </div>
-
-      <div class="hero-visual reveal reveal-delay" aria-hidden="true">
-        <div class="hero-ring ring-one"></div>
-        <div class="hero-ring ring-two"></div>
-        <div class="hero-ring ring-three"></div>
-        <div class="hero-core">
-          <div class="core-label">CURRENTLY</div>
-          <div class="core-title">CURIOUS</div>
-          <div class="core-meta">CS / WEB / AI</div>
-        </div>
-        <div class="float-tag tag-one">C / C++</div>
-        <div class="float-tag tag-two">HTML / CSS</div>
-        <div class="float-tag tag-three">NEXT → AI</div>
-      </div>
-
-      <div class="scroll-hint" aria-hidden="true">
-        <span>SCROLL TO EXPLORE</span><i></i>
       </div>
     </section>
 
@@ -211,3 +215,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+

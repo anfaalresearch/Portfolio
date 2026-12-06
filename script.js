@@ -70,4 +70,86 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
+// The opening is a pinned, four-beat story. Scroll position drives the content,
+// rather than relying on a large one-off entrance animation.
+const heroScroll = document.getElementById('heroScroll');
+const heroCopy = document.querySelector('.hero-copy');
+const heroVisual = document.getElementById('heroVisual');
+const heroStep = document.getElementById('heroStep');
+const heroKicker = document.getElementById('heroKicker');
+const heroTitle = document.getElementById('heroTitle');
+const heroText = document.getElementById('heroText');
+const heroProgressFill = document.getElementById('heroProgressFill');
+const core = document.getElementById('heroCore');
+const coreLabel = document.getElementById('coreLabel');
+const coreTitle = document.getElementById('coreTitle');
+const coreMeta = document.getElementById('coreMeta');
+const tagOne = document.getElementById('tagOne');
+const tagTwo = document.getElementById('tagTwo');
+const tagThree = document.getElementById('tagThree');
+
+const heroScenes = [
+  {
+    kicker: 'FIRST-YEAR CS STUDENT', step: '01 / STARTING POINT',
+    title: 'Learning.<br><em>Building.</em><br>Exploring.',
+    text: 'I’m Anfaal, a first-year Computer Science student exploring how software, the web, and artificial intelligence can turn ideas into something real.',
+    label: 'CURRENTLY', core: 'CURIOUS', meta: 'CS / WEB / AI', tags: ['C / C++', 'HTML / CSS', 'NEXT → AI']
+  },
+  {
+    kicker: 'THE FOUNDATION', step: '02 / BUILD THE BASE',
+    title: 'Start with<br><em>the fundamentals.</em>',
+    text: 'Before the big ideas: logic, problem solving, and the patience to understand what the code is really doing.',
+    label: 'FOCUS', core: 'LOGIC', meta: 'C / C++ / CORE', tags: ['POINTERS', 'ALGORITHMS', 'KEEP GOING →']
+  },
+  {
+    kicker: 'MAKE IT REAL', step: '03 / TURN IDEAS INTO TOOLS',
+    title: 'Then make<br><em>it useful.</em>',
+    text: 'The web is where ideas become tangible. I’m learning to shape clean interfaces, responsive systems, and small things people can actually use.',
+    label: 'BUILDING', core: 'WEB', meta: 'HTML / CSS / JS', tags: ['LAYOUT', 'INTERACTION', 'SHIP IT →']
+  },
+  {
+    kicker: 'THE LONG GAME', step: '04 / KEEP MOVING',
+    title: 'Curiosity<br><em>has direction.</em>',
+    text: 'Next: Python, machine learning, and AI — approached with enough fundamentals to understand the systems, not just use the labels.',
+    label: 'NEXT UP', core: 'AI', meta: 'PYTHON / ML / AI', tags: ['PYTHON', 'EXPERIMENTS', 'OPEN ENDED']
+  }
+];
+
+let activeScene = -1;
+const updateHeroStory = () => {
+  if (!heroScroll || !heroTitle) return;
+  const bounds = heroScroll.getBoundingClientRect();
+  const travel = Math.max(1, heroScroll.offsetHeight - window.innerHeight);
+  const progressValue = Math.min(1, Math.max(0, -bounds.top / travel));
+  const sceneIndex = Math.min(heroScenes.length - 1, Math.floor(progressValue * heroScenes.length));
+  const scene = heroScenes[sceneIndex];
+  heroProgressFill.style.width = `${progressValue * 100}%`;
+  if (sceneIndex === activeScene) return;
+  activeScene = sceneIndex;
+  heroScroll.dataset.stage = sceneIndex > 0 ? String(Math.min(2, sceneIndex - 1)) : '0';
+  heroCopy.classList.add('is-shifting');
+  heroVisual.classList.add('is-shifting');
+  window.setTimeout(() => {
+    heroKicker.textContent = scene.kicker;
+    heroStep.textContent = scene.step;
+    heroTitle.innerHTML = scene.title;
+    heroText.textContent = scene.text;
+    coreLabel.textContent = scene.label;
+    coreTitle.textContent = scene.core;
+    coreMeta.textContent = scene.meta;
+    tagOne.textContent = scene.tags[0];
+    tagTwo.textContent = scene.tags[1];
+    tagThree.textContent = scene.tags[2];
+    core.classList.toggle('is-advanced', sceneIndex === 2);
+    core.classList.toggle('is-future', sceneIndex === 3);
+    heroCopy.classList.remove('is-shifting');
+    heroVisual.classList.remove('is-shifting');
+  }, 180);
+};
+
+window.addEventListener('scroll', updateHeroStory, { passive: true });
+window.addEventListener('resize', updateHeroStory);
+updateHeroStory();
+
 document.getElementById('year').textContent = new Date().getFullYear();
+
