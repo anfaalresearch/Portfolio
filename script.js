@@ -2,15 +2,12 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const pin = matchMedia('(min-width: 851px) and (min-height: 681px)');
   const hero = document.getElementById('heroScroll');
   const stage = document.getElementById('heroStage');
-  const scene = document.getElementById('scene');
   const nav = document.getElementById('siteNav');
   const menu = document.getElementById('navLinks');
   const toggle = document.getElementById('menuToggle');
   const bar = document.getElementById('sceneProgress');
-  const coordinate = document.getElementById('sceneCoordinate');
   const canvas = document.getElementById('sceneCanvas');
   const ctx = canvas.getContext('2d');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -41,78 +38,92 @@
     target = reduced.matches ? 0 : clamp((window.scrollY - heroTop) / travel, 0, 1);
     schedule();
   }
-  // Projected floor moves through depth with scroll. Draw only when values change.
-  const chapters = [
-    ['01 / FOUNDATIONS', 'Everything starts with a small instruction. I’m building a foundation in C, C++, logic, and problem solving.'],
-    ['02 / STRUCTURE', 'Instructions become interfaces. HTML and CSS give ideas structure, shape, and a place on the web.'],
-    ['03 / INTERACTION', 'The interface begins to respond. My next step is JavaScript: events, the DOM, and connections through APIs.'],
-    ['04 / POSSIBILITY', 'The strand keeps growing. Ahead are Python, machine learning, and experiments that turn curiosity into understanding.']
-  ];
-  let chapter = -1;
+  // Draw only when scroll or pointer values change.
+  const panels = [...document.querySelectorAll('[data-story]')];
+  // Perspective projection: the camera advances along the helix's longitudinal axis.
+  // All geometry is in world space; objects expand toward the viewer and pass behind.
   function drawField(p) {
     if (!ctx) return;
     ctx.clearRect(0,0,width,height);
-    const rect=scene.getBoundingClientRect(), base=stage.getBoundingClientRect();
-    const cx=rect.left-base.left+rect.width*.5;
-    const cy=rect.top-base.top+rect.height*.5;
-    const radius=Math.min(rect.width*.28,150);
-    const span=Math.max(150,rect.height-70);
-    const camera=p*1800;
-    const point=(world,side)=>{
-      const angle=world*.013+p*.9+side*Math.PI;
-      const depth=Math.cos(angle);
-      return {x:cx+Math.sin(angle)*radius*(.85+depth*.13)+leanX*2,y:cy+(world-camera)*.72,z:depth};
-    };
-    ctx.save();
-    ctx.beginPath();ctx.rect(rect.left-base.left,rect.top-base.top+22,rect.width,span);ctx.clip();
-    const low=camera-span, high=camera+span;
-    for(let world=Math.floor(low/28)*28;world<high;world+=28){
-      const a=point(world,0),b=point(world,1);
-      ctx.strokeStyle='rgba(255,255,255,.24)';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-      for(const q of [a,b]){
-        ctx.fillStyle='rgba(255,255,255,'+(.45+(q.z+1)*.25)+')';
-        ctx.beginPath();ctx.arc(q.x,q.y,2.5+(q.z+1),0,Math.PI*2);ctx.fill();
-      }
-      if(Math.round(world/28)%6===0){
-        const symbols=['{ }','C++','</>','CSS','( )','JS','API','Python','AI'];
-        const symbol=symbols[((Math.round(world/168)%symbols.length)+symbols.length)%symbols.length];
-        const q=a.z>b.z?a:b;
-        ctx.font='12px monospace';ctx.textAlign=q.x>cx?'left':'right';ctx.fillStyle='#fff';
-        ctx.fillText(symbol,q.x+(q.x>cx?18:-18),q.y+4);
-      }
+    const focal=Math.max(width,height)*.78;
+    const camera=-420+p*10200;
+    const roll=p*.7;
+    const cx=width*.5+leanX*3,cy=height*.5+leanY*3;
+    function project(x,y,z){
+      const dz=z-camera;
+      if(dz<85)return null;
+      const bend=Math.sin(z*.0006)*100;
+      const rx=(x+bend)*Math.cos(roll)-y*Math.sin(roll);
+      const ry=(x+bend)*Math.sin(roll)+y*Math.cos(roll);
+      const scale=focal/dz;
+      return {x:cx+rx*scale,y:cy+ry*scale,s:scale,z:dz};
     }
-    for(let side=0;side<2;side++){
-      for(let world=low;world<high;world+=5){
-        const a=point(world,side),b=point(world+5,side);
-        ctx.strokeStyle='rgba(255,255,255,'+(.3+(a.z+1)*.33)+')';ctx.lineWidth=2+(a.z+1)*1.1;
+    function helix(z,side){
+      const angle=z*.0048+side*Math.PI;
+      return project(Math.cos(angle)*370,Math.sin(angle)*370,z);
+    }
+    function fog(z){return Math.min(1,(z-85)/240)*Math.max(0,1-z/4400);}
+    // Render back to front so the near backbone occludes the far segments.
+    const far=camera+4200,near=Math.max(0,camera+90);
+    for(let z=Math.floor(far/12)*12;z>near;z-=12){
+      for(let side=0;side<2;side++){
+        const a=helix(z,side),b=helix(z-12,side);
+        if(!a||!b)continue;
+        const alpha=fog(a.z);
+        ctx.lineCap='butt';
+        ctx.strokeStyle='rgba(110,110,110,'+alpha*.7+')';ctx.lineWidth=Math.min(65,20*a.s);
         ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        ctx.strokeStyle='rgba(240,240,240,'+alpha*.8+')';ctx.lineWidth=Math.min(32,7*a.s);
+        ctx.beginPath();ctx.moveTo(a.x-2*a.s,a.y-2*a.s);ctx.lineTo(b.x-2*b.s,b.y-2*b.s);ctx.stroke();
+      }
+      if(z%144===0){
+        const a=helix(z,0),b=helix(z,1);
+        if(!a||!b)continue;
+        const alpha=fog(a.z);
+        ctx.strokeStyle='rgba(180,180,180,'+alpha*.3+')';ctx.lineWidth=Math.max(.5,3*a.s);
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        for(const q of [a,b]){
+          const radius=Math.min(32,12*q.s);
+          const g=ctx.createRadialGradient(q.x-radius*.3,q.y-radius*.3,0,q.x,q.y,radius);
+          g.addColorStop(0,'rgba(255,255,255,'+alpha+')');g.addColorStop(1,'rgba(80,80,80,'+alpha*.65+')');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,radius,0,Math.PI*2);ctx.fill();
+        }
+        if(z%576===0&&a.z>400&&a.z<2400){
+          const words=['C++','{ logic }','<html>','CSS','JavaScript','API','Python','AI'];
+          const word=words[(Math.round(z/576))%words.length];
+          ctx.font=Math.min(32,16*a.s)+'px monospace';ctx.fillStyle='rgba(220,220,220,'+alpha*.65+')';
+          ctx.fillText(word,a.x+22*a.s,a.y-22*a.s);
+        }
       }
     }
-    ctx.restore();
-    const next=Math.min(3,Math.floor(p*4));
-    if(next!==chapter){
-      chapter=next;
-      document.querySelector('.eyebrow').textContent=chapters[next][0];
-      document.getElementById('chapterText').textContent=chapters[next][1];
+    // Sparse dust emphasises forward camera travel without obscuring content.
+    for(let i=0;i<100;i++){
+      const z=i*157;
+      const q=project(Math.sin(i*51)*1000,Math.cos(i*37)*900,z);
+      if(!q||q.z>4200)continue;
+      ctx.fillStyle='rgba(255,255,255,'+fog(q.z)*.35+')';
+      ctx.fillRect(q.x,q.y,Math.min(3,q.s),Math.min(3,q.s));
     }
-    coordinate.textContent=String(next+1).padStart(2,'0')+' / 04';
+    const section=Math.min(3,Math.floor(p*4)),local=p*4-section;
+    panels.forEach((panel,i)=>{
+      const active=i===section;
+      panel.classList.toggle('is-current',active);
+      panel.inert=!active&&!reduced.matches;
+      panel.setAttribute('aria-hidden',String(!active&&!reduced.matches));
+      if(reduced.matches){panel.style.opacity='1';return;}
+      const enter=section===0?1:Math.min(1,local/.16);
+      const leave=section===3?1:Math.min(1,(1-local)/.16);
+      panel.style.opacity=active?String(Math.max(0,Math.min(enter,leave))):'0';
+      panel.style.transform='translateY('+((1-enter)*45-(1-leave)*45)+'px)';
+    });
   }
   function render() {
     frame = 0;
     current += (target - current) * .15;
     leanX += (pointerX - leanX) * .12; leanY += (pointerY - leanY) * .12;
     if (Math.abs(target - current) < .0001) current = target;
-    const p = current, turn = p * 105;
-    scene.style.setProperty('--turn', `${turn.toFixed(3)}deg`);
-    scene.style.setProperty('--spread', `${(Math.sin(p * Math.PI * .85) * 70).toFixed(3)}px`);
-    scene.style.setProperty('--rise', `${(-p * 18).toFixed(3)}px`);
-    scene.style.setProperty('--orbit', `${(Math.sin(p * Math.PI * 2) * 20).toFixed(3)}px`);
-    scene.style.setProperty('--zoom', (1 - p * .12).toFixed(4));
-    scene.style.setProperty('--lean-x', `${leanX.toFixed(3)}deg`);
-    scene.style.setProperty('--lean-y', `${leanY.toFixed(3)}deg`);
+    const p = current;
     bar.style.transform = `scaleX(${p})`;
-    coordinate.textContent = `${String(Math.round(turn)).padStart(3, '0')}°`;
     drawField(p);
     if (Math.abs(target - current) > .0001 || Math.abs(pointerX - leanX) > .01 || Math.abs(pointerY - leanY) > .01) schedule();
   }
