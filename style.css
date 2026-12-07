@@ -23,3 +23,33 @@
 .scene-coordinate{color:#fff}.scene-label{color:#aaa}
 @media(max-width:850px),(max-height:680px){.motion-enabled .hero-scroll{height:400svh}.motion-enabled .hero-stage{position:sticky;top:0;height:100svh;min-height:0}.hero-layout{padding-top:100px;padding-bottom:55px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}.scene{height:100%;min-height:170px;width:100%}.hero-copy{padding:0}.hero-meta,.hero-actions{display:none}h1{font-size:clamp(42px,8vw,66px);margin-bottom:14px}.hero-description{font-size:14px;line-height:1.6;min-height:68px;max-width:45ch}.eyebrow{margin-bottom:14px}.scene-caption{bottom:0}.scene-label{inset:0 0 auto}.hero-bottom{bottom:12px}}
 @media(prefers-reduced-motion:reduce){.motion-enabled .hero-scroll,.hero-scroll{height:auto}.motion-enabled .hero-stage,.hero-stage{position:relative;height:auto;min-height:800px}.scene{min-height:350px}}
+
+/* Full-viewport environment with independent foreground chapters. */
+.motion-enabled .hero-scroll{height:620svh}
+.motion-enabled .hero-stage{position:sticky;top:0;height:100svh;min-height:0;background:#050505;overflow:clip}
+#sceneCanvas{position:absolute;inset:0;z-index:0;mask-image:none;opacity:1}
+.hero-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 48%,#0009 0%,#0005 35%,transparent 70%),linear-gradient(#0007,transparent 20%,transparent 85%,#0009)}
+.hero-layout{display:block;position:relative;z-index:2;padding:0;height:100%}
+.story-panels{position:absolute;inset:100px 0 90px}
+.story-panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity}
+.story-panel.is-current{visibility:visible;opacity:1;pointer-events:auto}
+.story-panel .eyebrow{justify-content:center;font:10px/1.7 var(--mono);letter-spacing:.18em;margin-bottom:28px}
+.story-panel h1,.story-panel h2{font-size:clamp(48px,6.8vw,98px);line-height:1.05;letter-spacing:-.06em;font-weight:400;margin:0 0 28px;text-wrap:balance;color:#fff;text-shadow:0 3px 35px #000}
+.story-panel h1 span{color:#ddd}
+.story-panel>p:not(.eyebrow){font-size:clamp(15px,1.5vw,19px);line-height:1.8;max-width:570px;margin:0 0 24px;color:#d0d0d0;text-wrap:pretty;text-shadow:0 2px 12px #000}
+.story-tags{font:10px var(--mono);letter-spacing:.18em;color:#aaa;margin-top:14px}
+.story-panel .button{margin-top:10px}
+.hero-bottom{z-index:4}
+@media(max-width:850px),(max-height:680px){
+.motion-enabled .hero-scroll{height:550svh}.hero-layout{display:block;padding:0}
+.story-panels{inset:100px 0 80px}.story-panel h1,.story-panel h2{font-size:clamp(38px,8vw,66px)}
+.story-panel>p:not(.eyebrow){font-size:15px;max-width:470px}.story-panel .eyebrow{font-size:9px;margin-bottom:22px}
+}
+@media(max-width:600px){.story-panel h1,.story-panel h2{font-size:clamp(34px,9.3vw,52px)}.story-panel>p:not(.eyebrow){font-size:14px;line-height:1.8}.story-panel .eyebrow{font-size:8px;letter-spacing:.1em}.story-panel .quiet-link{font-size:12px}.story-panels{inset:95px 0 70px}.scene-progress{display:block}}
+@media(prefers-reduced-motion:reduce){
+.motion-enabled .hero-scroll,.hero-scroll{height:auto}.motion-enabled .hero-stage,.hero-stage{height:auto;min-height:0;position:relative}
+.hero-layout{height:auto;padding-top:100px}.story-panels{position:relative;inset:auto}.story-panel{position:relative;inset:auto;opacity:1!important;visibility:visible;transform:none!important;pointer-events:auto;padding:75px 0;min-height:65svh}.hero-bottom{display:none}
+}
+@media(max-height:500px) and (min-width:601px){
+.story-panels{inset:95px 0 45px}.story-panel h1,.story-panel h2{font-size:32px;margin-bottom:12px}.story-panel .eyebrow{font-size:8px;margin-bottom:10px}.story-panel>p:not(.eyebrow){font-size:12px;line-height:1.6;margin-bottom:8px;max-width:580px}.story-panel .quiet-link{font-size:11px;padding-block:5px}.story-tags{font-size:8px;margin-top:8px}.story-panel .button{font-size:12px;padding:10px 16px;margin-top:0}.hero-bottom{bottom:6px}
+}
