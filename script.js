@@ -32,7 +32,7 @@
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     heroTop = hero.getBoundingClientRect().top + window.scrollY;
-    travel = pin.matches ? Math.max(1, hero.offsetHeight - stage.offsetHeight) : Math.max(1, hero.offsetHeight * .65);
+    travel = !reduced.matches ? Math.max(1, hero.offsetHeight - stage.offsetHeight) : Math.max(1, hero.offsetHeight * .65);
     if (window.innerWidth > 600) setMenu(false);
     scroll();
   }
@@ -42,32 +42,61 @@
     schedule();
   }
   // Projected floor moves through depth with scroll. Draw only when values change.
+  const chapters = [
+    ['01 / FOUNDATIONS', 'Everything starts with a small instruction. I’m building a foundation in C, C++, logic, and problem solving.'],
+    ['02 / STRUCTURE', 'Instructions become interfaces. HTML and CSS give ideas structure, shape, and a place on the web.'],
+    ['03 / INTERACTION', 'The interface begins to respond. My next step is JavaScript: events, the DOM, and connections through APIs.'],
+    ['04 / POSSIBILITY', 'The strand keeps growing. Ahead are Python, machine learning, and experiments that turn curiosity into understanding.']
+  ];
+  let chapter = -1;
   function drawField(p) {
     if (!ctx) return;
-    ctx.clearRect(0, 0, width, height);
-    const fx = width * (width > 850 ? .76 : .6) + leanX * 1.5;
-    const fy = height * .64 + leanY * 1.5;
-    for (let row = 0; row < 29; row++) {
-      const depth = ((row + p * 12) % 29) * 65 + 80;
-      const s = 440 / (depth + 380), y = fy + 185 * s, alpha = .05 + s * .13;
-      ctx.strokeStyle = `rgba(154,190,160,${alpha})`;
-      ctx.beginPath(); ctx.moveTo(fx - 1600 * s, y); ctx.lineTo(fx + 1600 * s, y); ctx.stroke();
-      for (let col = -12; col <= 12; col++) {
-        ctx.fillStyle = `rgba(190,223,166,${alpha * 2})`;
-        ctx.fillRect(fx + col * 115 * s, y, Math.max(1, 2 * s), Math.max(1, 2 * s));
+    ctx.clearRect(0,0,width,height);
+    const rect=scene.getBoundingClientRect(), base=stage.getBoundingClientRect();
+    const cx=rect.left-base.left+rect.width*.5;
+    const cy=rect.top-base.top+rect.height*.5;
+    const radius=Math.min(rect.width*.28,150);
+    const span=Math.max(150,rect.height-70);
+    const camera=p*1800;
+    const point=(world,side)=>{
+      const angle=world*.013+p*.9+side*Math.PI;
+      const depth=Math.cos(angle);
+      return {x:cx+Math.sin(angle)*radius*(.85+depth*.13)+leanX*2,y:cy+(world-camera)*.72,z:depth};
+    };
+    ctx.save();
+    ctx.beginPath();ctx.rect(rect.left-base.left,rect.top-base.top+22,rect.width,span);ctx.clip();
+    const low=camera-span, high=camera+span;
+    for(let world=Math.floor(low/28)*28;world<high;world+=28){
+      const a=point(world,0),b=point(world,1);
+      ctx.strokeStyle='rgba(255,255,255,.24)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      for(const q of [a,b]){
+        ctx.fillStyle='rgba(255,255,255,'+(.45+(q.z+1)*.25)+')';
+        ctx.beginPath();ctx.arc(q.x,q.y,2.5+(q.z+1),0,Math.PI*2);ctx.fill();
+      }
+      if(Math.round(world/28)%6===0){
+        const symbols=['{ }','C++','</>','CSS','( )','JS','API','Python','AI'];
+        const symbol=symbols[((Math.round(world/168)%symbols.length)+symbols.length)%symbols.length];
+        const q=a.z>b.z?a:b;
+        ctx.font='12px monospace';ctx.textAlign=q.x>cx?'left':'right';ctx.fillStyle='#fff';
+        ctx.fillText(symbol,q.x+(q.x>cx?18:-18),q.y+4);
       }
     }
-    ctx.strokeStyle = 'rgba(154,190,160,.09)';
-    for (let col = -12; col <= 12; col++) {
-      ctx.beginPath(); ctx.moveTo(fx + col * 115 * .18, fy + 185 * .18); ctx.lineTo(fx + col * 115, fy + 185); ctx.stroke();
+    for(let side=0;side<2;side++){
+      for(let world=low;world<high;world+=5){
+        const a=point(world,side),b=point(world+5,side);
+        ctx.strokeStyle='rgba(255,255,255,'+(.3+(a.z+1)*.33)+')';ctx.lineWidth=2+(a.z+1)*1.1;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
     }
-    for (let i = 0; i < 22; i++) {
-      const x = width * (.52 + ((i * .137 + p * .13) % .48));
-      const y = ((i * .173 - p * (.18 + (i % 3) * .12) + 2) % 1) * height;
-      const size = i % 3 === 0 ? 4 : 2;
-      ctx.fillStyle = i % 4 === 0 ? '#c7f77b88' : '#95b4ad44';
-      ctx.fillRect(x, y, size, size);
+    ctx.restore();
+    const next=Math.min(3,Math.floor(p*4));
+    if(next!==chapter){
+      chapter=next;
+      document.querySelector('.eyebrow').textContent=chapters[next][0];
+      document.getElementById('chapterText').textContent=chapters[next][1];
     }
+    coordinate.textContent=String(next+1).padStart(2,'0')+' / 04';
   }
   function render() {
     frame = 0;
