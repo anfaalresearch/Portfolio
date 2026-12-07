@@ -40,69 +40,140 @@
   }
   // Draw only when scroll or pointer values change.
   const panels = [...document.querySelectorAll('[data-story]')];
-  // Perspective projection: the camera advances along the helix's longitudinal axis.
-  // All geometry is in world space; objects expand toward the viewer and pass behind.
+  // Perspective projection: the camera flies along a curved 3D spline with tangent aim and banking.
+  // All geometry is built in world space along the curve's frame; objects expand past the viewer.
+  function spine(z) {
+    const x =
+      Math.sin(z * 0.00043) * 760 +
+      Math.cos(z * 0.00097 + 0.7) * 340 +
+      Math.sin(z * 0.00175 - 0.4) * 140;
+    const y =
+      Math.cos(z * 0.00051 - 0.5) * 540 +
+      Math.sin(z * 0.00112 + 1.1) * 260 +
+      Math.cos(z * 0.00185 + 0.3) * 110;
+    return { x, y, z };
+  }
+  function spineFrame(z) {
+    const c = spine(z);
+    const p0 = spine(z - 16);
+    const p1 = spine(z + 16);
+    let tx = p1.x - p0.x, ty = p1.y - p0.y, tz = 32;
+    const tLen = Math.hypot(tx, ty, tz);
+    tx /= tLen; ty /= tLen; tz /= tLen;
+    // Normal = normalize(cross((0, 1, 0), T)) — safe because T.z is always strongly positive.
+    let nx = tz, nz = -tx;
+    const nLen = Math.hypot(nx, nz) || 1;
+    nx /= nLen; nz /= nLen;
+    // Binormal = cross(T, N) with ny === 0.
+    const bx = ty * nz;
+    const by = tz * nx - tx * nz;
+    const bz = -ty * nx;
+    return { c, nx, nz, bx, by, bz };
+  }
   function drawField(p) {
     if (!ctx) return;
-    ctx.clearRect(0,0,width,height);
-    const focal=Math.max(width,height)*.78;
-    const camera=-420+p*10200;
-    const roll=p*.7;
-    const cx=width*.5+leanX*3,cy=height*.5+leanY*3;
-    function project(x,y,z){
-      const dz=z-camera;
-      if(dz<85)return null;
-      const bend=Math.sin(z*.0006)*100;
-      const rx=(x+bend)*Math.cos(roll)-y*Math.sin(roll);
-      const ry=(x+bend)*Math.sin(roll)+y*Math.cos(roll);
-      const scale=focal/dz;
-      return {x:cx+rx*scale,y:cy+ry*scale,s:scale,z:dz};
+    ctx.clearRect(0, 0, width, height);
+    const focal = Math.max(width, height) * 0.78;
+    const camZ = -420 + p * 10200;
+    const camBase = spine(camZ);
+    const orbitAngle = p * Math.PI * 3.2;
+    const orbitRadius = 115 + 95 * Math.sin(p * Math.PI * 2.5);
+    const cam = {
+      x: camBase.x + Math.cos(orbitAngle) * orbitRadius,
+      y: camBase.y + Math.sin(orbitAngle) * orbitRadius * 0.75,
+      z: camZ
+    };
+    const lookAhead = 920;
+    const aimBase = spine(camZ + lookAhead);
+    const aim = {
+      x: aimBase.x + leanX * 12,
+      y: aimBase.y + leanY * 9,
+      z: aimBase.z
+    };
+    let fx = aim.x - cam.x, fy = aim.y - cam.y, fz = aim.z - cam.z;
+    const fLen = Math.hypot(fx, fy, fz) || 1;
+    fx /= fLen; fy /= fLen; fz /= fLen;
+    let r0x = fz, r0z = -fx;
+    const rLen = Math.hypot(r0x, r0z) || 1;
+    r0x /= rLen; r0z /= rLen;
+    const u0x = fy * r0z, u0y = fz * r0x - fx * r0z, u0z = -fy * r0x;
+
+    // Bank into horizontal turns while gently rolling through the scroll journey.
+    const sPrev = spine(camZ - 140), sNext = spine(camZ + 420);
+    const turn = (sNext.x - camBase.x) / 420 - (camBase.x - sPrev.x) / 140;
+    const bank = clamp(turn * 360, -0.45, 0.45);
+    const roll = p * 1.35 + bank;
+    const cosR = Math.cos(roll), sinR = Math.sin(roll);
+    const rx = r0x * cosR + u0x * sinR, ry = u0y * sinR, rz = r0z * cosR + u0z * sinR;
+    const ux = -r0x * sinR + u0x * cosR, uy = u0y * cosR, uz = -r0z * sinR + u0z * cosR;
+
+    const cx = width * 0.5 + leanX * 2.5, cy = height * 0.5 + leanY * 2.5;
+    function project(x, y, z) {
+      const dx = x - cam.x, dy = y - cam.y, dz = z - cam.z;
+      const cz = dx * fx + dy * fy + dz * fz;
+      if (cz < 85) return null;
+      const vx = dx * rx + dy * ry + dz * rz;
+      const vy = dx * ux + dy * uy + dz * uz;
+      const scale = focal / cz;
+      return { x: cx + vx * scale, y: cy + vy * scale, s: scale, z: cz };
     }
-    function helix(z,side){
-      const angle=z*.0048+side*Math.PI;
-      return project(Math.cos(angle)*370,Math.sin(angle)*370,z);
+    function helixAt(frame, z, side) {
+      const angle = z * 0.0048 + side * Math.PI;
+      const radius = 370 + Math.sin(z * 0.0008) * 30;
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      return project(
+        frame.c.x + (ca * frame.nx + sa * frame.bx) * radius,
+        frame.c.y + sa * frame.by * radius,
+        frame.c.z + (ca * frame.nz + sa * frame.bz) * radius
+      );
     }
-    function fog(z){return Math.min(1,(z-85)/240)*Math.max(0,1-z/4400);}
+    function fog(z) { return Math.min(1, (z - 85) / 240) * Math.max(0, 1 - z / 4400); }
     // Render back to front so the near backbone occludes the far segments.
-    const far=camera+4200,near=Math.max(0,camera+90);
-    for(let z=Math.floor(far/12)*12;z>near;z-=12){
-      for(let side=0;side<2;side++){
-        const a=helix(z,side),b=helix(z-12,side);
-        if(!a||!b)continue;
-        const alpha=fog(a.z);
-        ctx.lineCap='butt';
-        ctx.strokeStyle='rgba(110,110,110,'+alpha*.7+')';ctx.lineWidth=Math.min(65,20*a.s);
-        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-        ctx.strokeStyle='rgba(240,240,240,'+alpha*.8+')';ctx.lineWidth=Math.min(32,7*a.s);
-        ctx.beginPath();ctx.moveTo(a.x-2*a.s,a.y-2*a.s);ctx.lineTo(b.x-2*b.s,b.y-2*b.s);ctx.stroke();
+    const far = camZ + 4300, near = Math.max(0, camZ + 90);
+    const zStart = Math.floor(far / 12) * 12;
+    let currFrame = spineFrame(zStart);
+    for (let z = zStart; z > near; z -= 12) {
+      const prevFrame = spineFrame(z - 12);
+      for (let side = 0; side < 2; side++) {
+        const a = helixAt(currFrame, z, side), b = helixAt(prevFrame, z - 12, side);
+        if (!a || !b) continue;
+        const alpha = fog(a.z);
+        ctx.lineCap = 'butt';
+        ctx.strokeStyle = 'rgba(110,110,110,' + alpha * 0.7 + ')'; ctx.lineWidth = Math.min(65, 20 * a.s);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(240,240,240,' + alpha * 0.8 + ')'; ctx.lineWidth = Math.min(32, 7 * a.s);
+        ctx.beginPath(); ctx.moveTo(a.x - 2 * a.s, a.y - 2 * a.s); ctx.lineTo(b.x - 2 * b.s, b.y - 2 * b.s); ctx.stroke();
       }
-      if(z%144===0){
-        const a=helix(z,0),b=helix(z,1);
-        if(!a||!b)continue;
-        const alpha=fog(a.z);
-        ctx.strokeStyle='rgba(180,180,180,'+alpha*.3+')';ctx.lineWidth=Math.max(.5,3*a.s);
-        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-        for(const q of [a,b]){
-          const radius=Math.min(32,12*q.s);
-          const g=ctx.createRadialGradient(q.x-radius*.3,q.y-radius*.3,0,q.x,q.y,radius);
-          g.addColorStop(0,'rgba(255,255,255,'+alpha+')');g.addColorStop(1,'rgba(80,80,80,'+alpha*.65+')');
-          ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,radius,0,Math.PI*2);ctx.fill();
-        }
-        if(z%576===0&&a.z>400&&a.z<2400){
-          const words=['C++','{ logic }','<html>','CSS','JavaScript','API','Python','AI'];
-          const word=words[(Math.round(z/576))%words.length];
-          ctx.font=Math.min(32,16*a.s)+'px monospace';ctx.fillStyle='rgba(220,220,220,'+alpha*.65+')';
-          ctx.fillText(word,a.x+22*a.s,a.y-22*a.s);
+      if (z % 144 === 0) {
+        const a = helixAt(currFrame, z, 0), b = helixAt(currFrame, z, 1);
+        if (a && b) {
+          const alpha = fog(a.z);
+          ctx.strokeStyle = 'rgba(180,180,180,' + alpha * 0.3 + ')'; ctx.lineWidth = Math.max(0.5, 3 * a.s);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          for (const q of [a, b]) {
+            const radius = Math.min(32, 12 * q.s);
+            const g = ctx.createRadialGradient(q.x - radius * 0.3, q.y - radius * 0.3, 0, q.x, q.y, radius);
+            g.addColorStop(0, 'rgba(255,255,255,' + alpha + ')'); g.addColorStop(1, 'rgba(80,80,80,' + alpha * 0.65 + ')');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, radius, 0, Math.PI * 2); ctx.fill();
+          }
+          if (z % 576 === 0 && a.z > 400 && a.z < 2400) {
+            const words = ['C++', '{ logic }', '<html>', 'CSS', 'JavaScript', 'API', 'Python', 'AI'];
+            const word = words[Math.round(z / 576) % words.length];
+            ctx.font = Math.min(32, 16 * a.s) + 'px monospace'; ctx.fillStyle = 'rgba(220,220,220,' + alpha * 0.65 + ')';
+            ctx.fillText(word, a.x + 22 * a.s, a.y - 22 * a.s);
+          }
         }
       }
+      currFrame = prevFrame;
     }
-    // Sparse dust emphasises forward camera travel without obscuring content.
-    for(let i=0;i<100;i++){
-      const z=i*157;
-      const q=project(Math.sin(i*51)*1000,Math.cos(i*37)*900,z);
-      if(!q||q.z>4200)continue;
-      ctx.fillStyle='rgba(255,255,255,'+fog(q.z)*.35+')';
-      ctx.fillRect(q.x,q.y,Math.min(3,q.s),Math.min(3,q.s));
+    // Sparse dust follows the curved corridor to emphasise forward travel without clutter.
+    for (let i = 0; i < 100; i++) {
+      const z = i * 157;
+      const sp = spine(z);
+      const q = project(sp.x + Math.sin(i * 51) * 950, sp.y + Math.cos(i * 37) * 850, z);
+      if (!q || q.z > 4200) continue;
+      ctx.fillStyle = 'rgba(255,255,255,' + fog(q.z) * 0.35 + ')';
+      ctx.fillRect(q.x, q.y, Math.min(3, q.s), Math.min(3, q.s));
     }
     const section=Math.min(3,Math.floor(p*4)),local=p*4-section;
     panels.forEach((panel,i)=>{
